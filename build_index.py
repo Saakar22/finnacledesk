@@ -89,16 +89,25 @@ def clean_markdown(text: str) -> str:
 
 
 def split_into_rules(text: str) -> list[dict]:
-    """Split the handbook into rules: one passage per rule. (Module 2: yours to fill.)
+    matches = list(RULE_ID_PATTERN.finditer(text))
+    rules = []
 
-    Each rule starts with a heading that RULE_ID_PATTERN matches, for example "### **FIN-001 Meals**":
-    group 1 is the rule ID (FIN-001), group 2 the title (Meals). A rule's text runs from the end of its
-    heading to the start of the next heading (or to the end of the handbook), with spaces trimmed.
+    for index, match in enumerate(matches):
+        rule_id = match.group(1)
+        title = match.group(2).strip()
 
-    Return a list of dicts, in handbook order, each with:
-    rule_id, title, text, and full_content = f"{rule_id} {title}\n\n{text}" (the text that is embedded).
-    """
-    raise NotImplementedError("Module 2: fill in split_into_rules()")
+        content_start = match.end()
+        content_end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        rule_text = text[content_start:content_end].strip()
+
+        rules.append({
+            "rule_id": rule_id,
+            "title": title,
+            "text": rule_text,
+            "full_content": f"{rule_id} {title}\n\n{rule_text}",
+        })
+
+    return rules
 
 
 @traceable(run_type="llm", name="embed_passages")

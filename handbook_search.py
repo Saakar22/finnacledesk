@@ -61,19 +61,42 @@ def embed_question(question: str) -> List[float]:
 
 
 def search(question: str) -> List[dict]:
-    """Return the TOP_K handbook passages closest to the question, best first.
+    collection = open_collection()
+    question_embedding = embed_question(question)
 
-    Use embed_question() and open_collection(), then the collection's query(). Each passage is a dict
-    with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
-    from 0 to 1, which is 1 minus the cosine distance Chroma returns.
-    """
-    raise NotImplementedError("Module 2: fill in search()")
+    result = collection.query(
+        query_embeddings=[question_embedding],
+        n_results=TOP_K,
+        include=["metadatas", "distances"],
+    )
+
+    passages = []
+
+    for metadata, distance in zip(
+        result["metadatas"][0],
+        result["distances"][0],
+    ):
+        score = max(0.0, min(1.0, 1.0 - distance))
+
+        passages.append({
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": score,
+        })
+
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
-    """The rule IDs the reply mentions that the search actually found, in the order the reply first names them.
+    found_ids = {passage["rule_id"] for passage in passages}
+    result = []
 
-    A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
-    never shows it as a source.
-    """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    for match in RULE_ID.finditer(reply):
+        rule_id = match.group(0)
+
+        if rule_id in found_ids and rule_id not in result:
+            result.append(rule_id)
+
+    return result
