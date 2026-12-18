@@ -33,13 +33,15 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 ## Your notes
 
-For each question, write two or three sentences in your own words, with one real number or file name from your build.
-
 1.
-2.
+
+2. I know the AI's answer is grounded because `handbook_search.py` searches the Finance handbook and only shows rule IDs returned by that search. `found_rule_ids()` removes made-up IDs such as FIN-099, while the meal-limit test correctly cites FIN-001.
+
 3.
 4.
 5.
-6.
+
+6. The handbook search uses vector similarity and keeps the top 5 closest passages (`TOP_K = 5`) from ChromaDB. `found_rule_ids()` uses a set of retrieved rule IDs so it can quickly check whether a rule mentioned by the AI is a real search result.
+
 7.
 8.
