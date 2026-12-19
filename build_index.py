@@ -89,24 +89,39 @@ def clean_markdown(text: str) -> str:
 
 
 def split_into_rules(text: str) -> list[dict]:
-    matches = list(RULE_ID_PATTERN.finditer(text))
+    """Split handbook at rule headings, one rule per passage."""
     rules = []
-
-    for index, match in enumerate(matches):
+    
+    # Find all rule headings with their positions
+    matches = list(RULE_ID_PATTERN.finditer(text))
+    
+    if not matches:
+        logger.warning("No rule headings found in handbook")
+        return rules
+    
+    for i, match in enumerate(matches):
         rule_id = match.group(1)
         title = match.group(2).strip()
-
-        content_start = match.end()
-        content_end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
-        rule_text = text[content_start:content_end].strip()
-
+        
+        # Extract rule text from this heading to the next heading (or end)
+        start_pos = match.end()
+        if i + 1 < len(matches):
+            end_pos = matches[i + 1].start()
+        else:
+            end_pos = len(text)
+        
+        rule_text = text[start_pos:end_pos].strip()
+        
         rules.append({
             "rule_id": rule_id,
             "title": title,
             "text": rule_text,
-            "full_content": f"{rule_id} {title}\n\n{rule_text}",
+            "full_content": f"{rule_id} {title}\n\n{rule_text}"
         })
-
+        
+        logger.debug(f"Extracted rule: {rule_id} - {title} ({len(rule_text)} chars)")
+    
+    logger.info(f"Split handbook into {len(rules)} rules")
     return rules
 
 

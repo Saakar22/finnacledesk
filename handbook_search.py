@@ -1,6 +1,6 @@
 """The handbook search (Module 2), shared by the desk and, from Module 3, the MCP server.
 
-Given: open_collection() and embed_question(). Yours to fill: search() and found_rule_ids().
+Given: open_collection(), embed_question(), search() and found_rule_ids() (your Module 2 work). Nothing to fill here in Module 3a.
 Nothing here is traced: handler.py traces the search as one step of the message's trace.
 """
 
@@ -61,42 +61,36 @@ def embed_question(question: str) -> List[float]:
 
 
 def search(question: str) -> List[dict]:
+    """Return the TOP_K handbook passages closest to the question, best first.
+
+    Use embed_question() and open_collection(), then the collection's query(). Each passage is a dict
+    with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
+    from 0 to 1, which is 1 minus the cosine distance Chroma returns.
+    """
     collection = open_collection()
-    question_embedding = embed_question(question)
-
-    result = collection.query(
-        query_embeddings=[question_embedding],
-        n_results=TOP_K,
-        include=["metadatas", "distances"],
-    )
-
+    results = collection.query(query_embeddings=[embed_question(question)], n_results=TOP_K)
     passages = []
-
-    for metadata, distance in zip(
-        result["metadatas"][0],
-        result["distances"][0],
-    ):
-        score = max(0.0, min(1.0, 1.0 - distance))
-
+    for metadata, distance in zip(results["metadatas"][0], results["distances"][0]):
         passages.append({
             "rule_id": metadata["rule_id"],
             "title": metadata["title"],
             "text": metadata["text"],
             "source": metadata["source"],
-            "score": score,
+            "score": max(0.0, min(1.0, 1.0 - distance)),
         })
-
+    passages.sort(key=lambda p: p["score"], reverse=True)
     return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
-    found_ids = {passage["rule_id"] for passage in passages}
-    result = []
+    """The rule IDs the reply mentions that the search actually found, in the order the reply first names them.
 
-    for match in RULE_ID.finditer(reply):
-        rule_id = match.group(0)
-
-        if rule_id in found_ids and rule_id not in result:
-            result.append(rule_id)
-
-    return result
+    A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
+    never shows it as a source.
+    """
+    found = {p["rule_id"] for p in passages}
+    kept = []
+    for rule_id in RULE_ID.findall(reply):
+        if rule_id in found and rule_id not in kept:
+            kept.append(rule_id)
+    return kept
