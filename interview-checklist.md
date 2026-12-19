@@ -37,7 +37,7 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 2. I know the AI's answer is grounded because `handbook_search.py` searches the Finance handbook and only shows rule IDs returned by that search. `found_rule_ids()` removes made-up IDs such as FIN-099, while the meal-limit test correctly cites FIN-001.
 
-3.
+3. The agent is not allowed to access another employee's claims. My `get_my_claims` tool does not accept an employee ID as an input; instead, it gets the employee's identity from the application context. This prevents users from accessing someone else's claims by simply mentioning their employee ID in a message.
 4.
 5.
 
