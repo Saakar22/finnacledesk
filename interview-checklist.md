@@ -33,12 +33,14 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 ## Your notes
 
-1.
+1. My architecture consists of a chat interface, a backend server, a `handle()` function, and an AI agent with tools. In Module 3b, the agent uses a graph to decide which tool to call and how to generate the final answer. For example, when Karan asks about his claims, the model calls `get_my_claims` and uses the returned data to generate a response.
 
 2. I know the AI's answer is grounded because `handbook_search.py` searches the Finance handbook and only shows rule IDs returned by that search. `found_rule_ids()` removes made-up IDs such as FIN-099, while the meal-limit test correctly cites FIN-001.
 
 3. The agent is not allowed to access another employee's claims. My `get_my_claims` tool does not accept an employee ID as an input; instead, it gets the employee's identity from the application context. This prevents users from accessing someone else's claims by simply mentioning their employee ID in a message.
-4.
+
+4. The agent is not allowed to access another employee's claims. My `get_my_claims` tool gets the employee's identity from the application context rather than the user's message. In Module 3b, a case-insensitive guard rejects requests containing another employee's ID, such as `e012`, before any AI call, and a 4-call limit prevents the agent from looping indefinitely.
+
 5.
 
 6. The handbook search uses vector similarity and keeps the top 5 closest passages (`TOP_K = 5`) from ChromaDB. `found_rule_ids()` uses a set of retrieved rule IDs so it can quickly check whether a rule mentioned by the AI is a real search result.
