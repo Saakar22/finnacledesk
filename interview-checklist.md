@@ -33,17 +33,20 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 ## Your notes
 
+## Your notes
+
 1. My architecture consists of a chat interface, a backend server, a `handle()` function, and an AI agent with tools. In Module 3b, the agent uses a graph to decide which tool to call and how to generate the final answer. For example, when Karan asks about his claims, the model calls `get_my_claims` and uses the returned data to generate a response.
 
-2. I know the AI's answer is grounded because `handbook_search.py` searches the Finance handbook and only shows rule IDs returned by that search. `found_rule_ids()` removes made-up IDs such as FIN-099, while the meal-limit test correctly cites FIN-001.
+2. I know the AI's answer is grounded because `handbook_search.py` searches the Finance handbook and retrieves relevant passages. `found_rule_ids()` identifies valid rule IDs so the system can remove made-up IDs such as FIN-099, while the meal-limit test correctly cites FIN-001.
 
-3. The agent is not allowed to access another employee's claims. My `get_my_claims` tool does not accept an employee ID as an input; instead, it gets the employee's identity from the application context. This prevents users from accessing someone else's claims by simply mentioning their employee ID in a message.
+3. The agent cannot access another employee's claims because `get_my_claims` gets the employee's identity from the application context, and a case-insensitive guard rejects requests containing another employee's ID, such as `e012`, before any AI call. A 4-call limit prevents infinite loops. In Module 4, the AI is not allowed to decide whether a claim qualifies; instead, Python code applies the rules from a rule card, ensuring that the same claim receives a consistent decision regardless of how the question is phrased.
 
-4. The agent is not allowed to access another employee's claims. My `get_my_claims` tool gets the employee's identity from the application context rather than the user's message. In Module 3b, a case-insensitive guard rejects requests containing another employee's ID, such as `e012`, before any AI call, and a 4-call limit prevents the agent from looping indefinitely.
+4. If the model's API fails or reaches its rate limit, the system makes up to three attempts using exponential backoff, where the waiting time doubles between attempts. If all attempts fail, the system returns a user-friendly apology instead of crashing.
 
-5.
+5. My application uses fictional employee and financial data to protect sensitive information. API keys are stored in `.env`, and the employee's identity comes from the application context rather than the user's message.
 
-6. The handbook search uses vector similarity and keeps the top 5 closest passages (`TOP_K = 5`) from ChromaDB. `found_rule_ids()` uses a set of retrieved rule IDs so it can quickly check whether a rule mentioned by the AI is a real search result.
+6. The handbook search uses vector similarity to retrieve the top 5 closest passages (`TOP_K = 5`) from ChromaDB, and a set of retrieved rule IDs helps validate citations. In Module 4, I use a decision table stored in a rule card so policy limits can be updated without changing the code. I also use a Python set of `(vendor, date)` pairs from the employee's previous claims to detect duplicates efficiently, with an average lookup time of O(1).
 
 7.
+
 8.
