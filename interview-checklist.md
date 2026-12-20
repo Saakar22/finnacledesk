@@ -33,7 +33,6 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 ## Your notes
 
-## Your notes
 
 1. My architecture consists of a chat interface, a backend server, a `handle()` function, and an AI agent with tools. In Module 3b, the agent uses a graph to decide which tool to call and how to generate the final answer. For example, when Karan asks about his claims, the model calls `get_my_claims` and uses the returned data to generate a response.
 
@@ -47,6 +46,6 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 6. The handbook search uses vector similarity to retrieve the top 5 closest passages (`TOP_K = 5`) from ChromaDB, and a set of retrieved rule IDs helps validate citations. In Module 4, I use a decision table stored in a rule card so policy limits can be updated without changing the code. I also use a Python set of `(vendor, date)` pairs from the employee's previous claims to detect duplicates efficiently, with an average lookup time of O(1).
 
-7.
+7. The agent cannot access another employee’s claims because the guard rejects another employee’s ID, such as e012, before any AI call. A 4-call limit prevents infinite loops, and Python—not the AI—uses the rule card to decide whether a claim qualifies.
 
-8.
+8. The system uses a set of retrieved rule IDs to validate handbook citations efficiently. For approvals, exactly-once processing uses a signed link and one guarded UPDATE: the first click wins, while a changed or reused link is refused.
