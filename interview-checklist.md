@@ -31,31 +31,57 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 | 5 | The claim's life | A state machine: waiting, then approved or rejected | No claim can skip a step or go back |
 | 5 | Exactly once | One conditional update, with a signature (a hash) on the link | The first click wins; a changed link is refused |
 
-## Your notes
+## Your Notes
+
 Module 1
-1. What happens when the model’s API fails or limits you?
-The system retries up to three times with exponential backoff. If all attempts fail, it returns a friendly apology.
+
+1. Walk me through your architecture. Why this many parts?
+
+I built a chat page, backend server, handle() function, AI agent, and tools. Each part has one job: the page collects the request, the server handles it, and the agent uses guarded tools to answer.
+
+2. What happens when the model’s API fails or limits you?
+
+The system tries the API up to three times using exponential backoff. If all attempts fail, it returns a friendly apology instead of crashing.
+
+3. What data goes to the model, and should it?
+
+The application uses made-up employee and financial data. API keys are stored in .env, and the employee’s identity comes from the application context instead of the user’s message.
 
 Module 2
-2. Which data structure or algorithm does your system rely on, and why?
-The handbook search uses vector similarity to retrieve the top 5 passages from ChromaDB. A set of rule IDs validates the citations.
 
-Module 3b
-3. What is the agent not allowed to do, and how is that enforced?
-The agent cannot access another employee’s claims. A case-insensitive guard rejects IDs such as e012 before any AI call, and a 4-call limit prevents infinite loops.
+4. How do you know the AI’s answer is right?
+
+The handbook search uses vector similarity to retrieve the top five passages from ChromaDB. The system checks the cited rule IDs against the IDs returned by the search and removes made-up IDs such as FIN-099.
+
+Module 3a and 3b
+
+5. What is the agent not allowed to do, and how is that enforced?
+
+The claims tool does not accept an employee ID from the user; it gets the employee from the application context. A case-insensitive guard rejects another employee’s ID, such as e012, before any AI call, and a four-call limit prevents infinite loops.
 
 Module 4
-4. What is the agent not allowed to do, and how is that enforced?
-The AI cannot decide whether a claim qualifies. Python applies the rules from the rule card so every claim receives a consistent decision.
 
-5. Which data structure or algorithm does your system rely on, and why?
-A decision table stores the policy limits so they can change without a code change. A set of (vendor, date) pairs detects duplicate claims efficiently.
+6. Which data structure or algorithm does your system rely on, and why?
+
+The system uses a decision table in the rule card so policy limits can change without a code change. It also uses a set of vendor and date pairs to detect duplicate claims efficiently with an average lookup time of O(1).
 
 Module 5
-6. What is the agent not allowed to do, and how is that enforced?
-The system does not allow an approval link to be reused or altered. A signed link and guarded UPDATE ensure that only the first valid click changes the claim.
 
-7. Which data structure or algorithm does your system rely on, and why?
-The claim uses a state machine that moves from waiting to approved or rejected. The guarded UPDATE enforces exactly once approval.
+7. What is the agent not allowed to do, and how is that enforced?
 
+The AI is not allowed to decide whether a claim qualifies. Python applies the rules from the rule card, and a signed approval link with a guarded UPDATE ensures that only the first valid click changes the claim.
+
+8. Which data structure or algorithm does your system rely on, and why?
+
+The claim uses a state machine that moves from waiting to approved or rejected. The guarded UPDATE enforces exactly-once approval, while the signed link prevents altered or reused links.
+
+Module 6
+
+9. What does one answer cost, and how slow is it?
+
+The cost and response time depend on the number of model calls and tokens used. Module 3b may need two or three AI calls because the agent can call a tool before producing its final answer, and the exact cost and latency can be checked in LangSmith.
+
+10. What did you build, and how did you work?
+
+I built the application module by module and tested each completed step before continuing. I implemented the claims tool, handbook search, agent guards, rule-card decisions, approval workflow, and final evaluations.
 
