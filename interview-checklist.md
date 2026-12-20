@@ -56,6 +56,6 @@ Module 5
 The system does not allow an approval link to be reused or altered. A signed link and guarded UPDATE ensure that only the first valid click changes the claim.
 
 7. Which data structure or algorithm does your system rely on, and why?
-The claim uses a state machine that moves from waiting to approved or rejected. The guarded UPDATE enforces exactly-once approval.
+The claim uses a state machine that moves from waiting to approved or rejected. The guarded UPDATE enforces exactly once approval.
 
 
