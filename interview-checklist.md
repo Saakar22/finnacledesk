@@ -32,20 +32,30 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 | 5 | Exactly once | One conditional update, with a signature (a hash) on the link | The first click wins; a changed link is refused |
 
 ## Your notes
+Module 1
+1. What happens when the model’s API fails or limits you?
+The system retries up to three times with exponential backoff. If all attempts fail, it returns a friendly apology.
+
+Module 2
+2. Which data structure or algorithm does your system rely on, and why?
+The handbook search uses vector similarity to retrieve the top 5 passages from ChromaDB. A set of rule IDs validates the citations.
+
+Module 3b
+3. What is the agent not allowed to do, and how is that enforced?
+The agent cannot access another employee’s claims. A case-insensitive guard rejects IDs such as e012 before any AI call, and a 4-call limit prevents infinite loops.
+
+Module 4
+4. What is the agent not allowed to do, and how is that enforced?
+The AI cannot decide whether a claim qualifies. Python applies the rules from the rule card so every claim receives a consistent decision.
+
+5. Which data structure or algorithm does your system rely on, and why?
+A decision table stores the policy limits so they can change without a code change. A set of (vendor, date) pairs detects duplicate claims efficiently.
+
+Module 5
+6. What is the agent not allowed to do, and how is that enforced?
+The system does not allow an approval link to be reused or altered. A signed link and guarded UPDATE ensure that only the first valid click changes the claim.
+
+7. Which data structure or algorithm does your system rely on, and why?
+The claim uses a state machine that moves from waiting to approved or rejected. The guarded UPDATE enforces exactly-once approval.
 
 
-1. My architecture consists of a chat interface, a backend server, a `handle()` function, and an AI agent with tools. In Module 3b, the agent uses a graph to decide which tool to call and how to generate the final answer. For example, when Karan asks about his claims, the model calls `get_my_claims` and uses the returned data to generate a response.
-
-2. I know the AI's answer is grounded because `handbook_search.py` searches the Finance handbook and retrieves relevant passages. `found_rule_ids()` identifies valid rule IDs so the system can remove made-up IDs such as FIN-099, while the meal-limit test correctly cites FIN-001.
-
-3. The agent cannot access another employee's claims because `get_my_claims` gets the employee's identity from the application context, and a case-insensitive guard rejects requests containing another employee's ID, such as `e012`, before any AI call. A 4-call limit prevents infinite loops. In Module 4, the AI is not allowed to decide whether a claim qualifies; instead, Python code applies the rules from a rule card, ensuring that the same claim receives a consistent decision regardless of how the question is phrased.
-
-4. If the model's API fails or reaches its rate limit, the system makes up to three attempts using exponential backoff, where the waiting time doubles between attempts. If all attempts fail, the system returns a user-friendly apology instead of crashing.
-
-5. My application uses fictional employee and financial data to protect sensitive information. API keys are stored in `.env`, and the employee's identity comes from the application context rather than the user's message.
-
-6. The handbook search uses vector similarity to retrieve the top 5 closest passages (`TOP_K = 5`) from ChromaDB, and a set of retrieved rule IDs helps validate citations. In Module 4, I use a decision table stored in a rule card so policy limits can be updated without changing the code. I also use a Python set of `(vendor, date)` pairs from the employee's previous claims to detect duplicates efficiently, with an average lookup time of O(1).
-
-7. The agent cannot access another employee’s claims because the guard rejects another employee’s ID, such as e012, before any AI call. A 4-call limit prevents infinite loops, and Python—not the AI—uses the rule card to decide whether a claim qualifies.
-
-8. The system uses a set of retrieved rule IDs to validate handbook citations efficiently. For approvals, exactly-once processing uses a signed link and one guarded UPDATE: the first click wins, while a changed or reused link is refused.
